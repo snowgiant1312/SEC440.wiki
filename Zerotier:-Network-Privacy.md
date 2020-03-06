@@ -91,6 +91,33 @@ Reboot the server to test if the IPtables saved
 
 ### Global Route
 
+Head to the Managed Routes Section on the ZeroTier web console.
+
+![image](https://user-images.githubusercontent.com/31745210/76044809-6b7eee80-5f29-11ea-928e-76c5a2ad6317.png)
+
+Configure it similar to the image above replacing 10.147.17.43 with the servers ZeroTier IP and 10.147.17.0/24 with whatever IPv4 address range you are using.
+
+### Client Configurations (Xubuntu-Lan)
+
+`sudo nano /etc/sysctl.conf`
+
+Add this line to the bottom of the config file: `net.ipv4.conf.all.rp_filter=2`
+
+Implement changes: `sudo sysctl -p`
+
+Enable default route traffic VPN functionality
+
+`sudo zerotier-cli set [NetworkID] allowDefault=1`
+
+If you are configuring ZeroTier on non-linux clients you can download ZeroTier directly from the website.
+
+### mySQL Configurations
+
+There isn't much that needs to be configured for mySQL to utilize ZeroTier. The only issue that might occur is if the bind address is not set to 0.0.0.0 in /etc/mysql/my.cnf. Change the bind address to
+0.0.0.0 and restart mySQL for the changes to be applied. Another thing to keep an eye out for is making sure that the mySQL user is able to connect from any address or specify the virtual ZeroTier address: 'mysqluser'@'%'
+
+## ZeroTier should now be fully configured
+
 
 
 
