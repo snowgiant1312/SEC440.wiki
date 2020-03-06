@@ -34,9 +34,62 @@ In the next section choose an IPv4 address range that ZeroTier will run on. Keep
 ### ZeroTier Client Installation
 
 Zerotier is installed on clients machines using a script.
+
 `curl -s 'https://pgp.mit.edu/pks/lookup?op=get&search=0x1657198823E52A61' | gpg --import && if z=$(curl -s 'https://install.zerotier.com/' | gpg); then echo "$z" | sudo bash; fi`
 
+Once the script is successfully ran you will receive a message that contains the clients ZeroTier address which is necessary to connect to the ZeroTier network.
 
+`*** Success! Your ZeroTier address [ xxxxxxxxxx ].`
+
+### Joining the ZeroTier Network
+
+`sudo zerotier-cli join [NetworkID]`
+
+After the join to the ZeroTier network is initiated on the client, it needs to be authorized through the ZeroTier web console.
+
+Locate the **Members** section. It should be showing the clients with the ZeroTier addresses that were generated when ZeroTier was installed. Checkmark the **Auth?** box to authorize them on the network.
+
+### Connectivity
+
+ZeroTier should be successfully installed on Xubuntu-Lan and the webserver and authorized through the web console. (or any client and server combo)
+
+`ip a` to show that the ZeroTier IP is assigned to the machine.
+
+To verify connectivity ping the ZeroTier IP from each machine to each other.
+
+### Enable VPN
+
+On the server: `sudo sysctl net.ipv4.ip_forward`
+
+The output will most likely come up as: `net.ipv4.ip_forward = 0`
+
+`sudo nano /etc/sysctl.conf`
+
+Add this line to the bottom of the config file: `net.ipv4.ip_forward = 1`
+
+Apply the change: `sudo sysctl -p`
+
+Running `sudo sysctl net.ipv4.ip_forward` again should now return this an output: net.ipv4.ip_forward = 1
+
+`ip link show` to show interface names
+
+These following commands will enable NAT and IP Masquerading on the server.
+
+`sudo iptables -t nat -A POSTROUTING -o ens160 -j MASQUERADE`
+
+`sudo iptables -A FORWARD -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT`
+
+`sudo iptables -A FORWARD -i [ztier interface name] -o ens160 -j ACCEPT`
+
+IPtables don't persist through reboots automatically
+
+`sudo netfilter-persistent save`
+
+Reboot the server to test if the IPtables saved
+
+`sudo iptables-save` should output the previous 3 commands from before
+
+### Global Route
 
 
 
