@@ -118,6 +118,9 @@ There isn't much that needs to be configured for mySQL to utilize ZeroTier. The 
 
 ## ZeroTier should now be fully configured
 
+Video:
+
+https://drive.google.com/open?id=1yQvq65eUmEsZLIvWjegeSa0ds5-wIlWQ
 
 
 
